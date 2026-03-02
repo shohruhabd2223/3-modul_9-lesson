@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDP Junior - 9-dars: State (Holat)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Montserrat', sans-serif; background-color: #ffffff; overflow: hidden; }
+        .font-mono { font-family: 'Fira Code', monospace; }
+        .text-pdp-cyan { color: #00D1D1; }
+        .bg-pdp-cyan { background-color: #00D1D1; }
+        .text-pdp-dark { color: #0F172A; }
+        .bg-pdp-dark { background-color: #0F172A; }
+
+        .slider-window { width: 100%; height: calc(100vh - 80px); position: relative; overflow: hidden; }
+        .slides-wrapper { display: flex; width: 100%; height: 100%; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .slide { min-width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; box-sizing: border-box; text-align: center; overflow-y: auto; }
+
+        .pdp-logo-fixed { position: fixed; top: 15px; left: 24px; z-index: 100; display: flex; align-items: center; gap: 12px; pointer-events: none; }
+        .pdp-logo-circle { width: 45px; height: 45px; background: #00D1D1; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .pdp-logo-icon { width: 28px; height: 14px; background: #0F172A; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 2px; }
+        .pdp-logo-text { display: flex; flex-direction: column; line-height: 0.9; }
+
+        /* Telegram UI */
+        .tg-frame { background: #17212b; border-radius: 20px; border: 8px solid #242f3d; width: 320px; position: relative; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.3); font-family: sans-serif; }
+        .tg-header { background: #242f3d; padding: 10px; display: flex; align-items: center; gap: 8px; color: white; font-size: 14px; font-weight: bold; border-bottom: 1px solid #101921;}
+        .tg-body { flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 8px; background-color: #0e1621; overflow-y: auto; text-align: left; }
+        .msg { background: #182533; color: white; padding: 8px 12px; border-radius: 14px; border-bottom-left-radius: 4px; max-width: 85%; font-size: 12px; align-self: flex-start; line-height: 1.4; position: relative;}
+        .msg-out { background: #2b5278; align-self: flex-end; border-radius: 14px; border-bottom-right-radius: 4px; }
+        .tg-keyboard { display: grid; gap: 6px; margin-top: 4px; }
+        .tg-btn { background: #202b36; color: #5bc0eb; text-align: center; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+        /* Code Block Styling */
+        .code-container { background: #1e1e1e; border-radius: 12px; padding: 1rem; padding-top: 3.5rem; width: 100%; text-align: left; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.2); border: 1px solid #333; }
+        .code-header { position: absolute; top: 0; left: 0; right: 0; padding: 10px 16px; background: #2d2d2d; border-top-left-radius: 12px; border-top-right-radius: 12px; display: flex; justify-content: space-between; align-items: center; z-index: 10; border-bottom: 1px solid #3f3f3f; }
+        .code-header-left { display: flex; gap: 6px; align-items: center; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .copy-btn { color: #888; cursor: pointer; transition: all 0.2s; font-size: 14px; padding: 4px; }
+        .copy-btn:hover { color: #00D1D1; }
+
+        /* Syntax colors & STRICT HORIZONTAL SCROLL */
+        pre { color: #abb2bf; overflow-x: auto; white-space: pre !important; padding-bottom: 12px; font-size: 13px; font-family: 'Fira Code', monospace; display: block; width: 100%; }
+        .c-kw { color: #c678dd; } /* keyword */
+        .c-fn { color: #61afef; } /* function */
+        .c-st { color: #98c379; } /* string */
+        .c-cm { color: #5c6370; font-style: italic; } /* comment */
+        .c-vr { color: #e06c75; } /* variable/param */
+        .c-nu { color: #d19a66; } /* number/const */
+        .c-op { color: #56b6c2; } /* operator/special */
+
+        ::-webkit-scrollbar { width: 6px; height: 8px; }
+        ::-webkit-scrollbar-thumb { background: #00D1D1; border-radius: 10px; }
+        .custom-scroll::-webkit-scrollbar { width: 8px; height: 10px; }
+
+        /* Highlight box dynamic width fix for scrollable pre */
+        .highlight-box { background: rgba(0, 209, 209, 0.1); border-left: 3px solid #00D1D1; padding: 2px 8px; margin-left: -8px; display: block; min-width: max-content; box-sizing: border-box; }
+    </style>
+</head>
+<body class="flex flex-col h-screen">
+
+    <div class="pdp-logo-fixed">
+        <div class="pdp-logo-circle"><div class="pdp-logo-icon"><span class="text-[8px] text-[#00D1D1] font-bold mt-[-2px] ml-[-1px]">&gt;_</span></div></div>
+        <div class="pdp-logo-text"><span class="text-pdp-dark font-black text-xl tracking-tighter">PDP</span><span class="text-pdp-cyan font-bold text-sm tracking-tight">Junior</span></div>
+    </div>
+
+    <header class="h-[80px] w-full flex items-center justify-end px-6 md:px-12 bg-white z-50 shrink-0 border-b border-gray-100">
+        <div class="flex gap-4 items-center">
+            <button id="btn-prev" class="w-10 h-10 rounded-full border border-gray-200 text-gray-400 hover:border-pdp-cyan hover:text-pdp-cyan flex items-center justify-center transition-all"><i class="fas fa-chevron-left"></i></button>
+            <span id="slide-counter" class="text-sm font-bold text-gray-400 min-w-[70px] text-center">1 / 10</span>
+            <button id="btn-next" class="w-10 h-10 rounded-full bg-pdp-cyan text-white shadow-lg flex items-center justify-center transition-all active:scale-90"><i class="fas fa-chevron-right"></i></button>
+        </div>
+    </header>
+
+    <main class="slider-window" id="touchArea">
+        <div class="slides-wrapper" id="slidesWrapper">
+
+            <!-- Slide 1: Title -->
+            <div class="slide bg-slate-50">
+                <div class="relative">
+                    <div class="absolute -top-12 -left-12 w-24 h-24 bg-cyan-200 rounded-full blur-2xl opacity-50"></div>
+                    <div class="absolute -bottom-12 -right-12 w-32 h-32 bg-blue-200 rounded-full blur-2xl opacity-50"></div>
+                    <div class="relative z-10 bg-white p-12 rounded-[2rem] shadow-2xl border-t-8 border-pdp-cyan">
+                        <span class="px-5 py-2 bg-pdp-cyan text-white rounded-full text-sm font-bold uppercase tracking-widest mb-6 inline-block shadow-md">Dars 9</span>
+                        <h1 class="text-6xl md:text-8xl font-black text-pdp-dark leading-tight mb-4">State</h1>
+                        <h2 class="text-3xl font-bold text-gray-400 mb-6">Holatlar bilan ishlash</h2>
+                        <div class="w-24 h-1 bg-pdp-cyan mt-6 mb-6 mx-auto"></div>
+                        <p class="text-xl text-gray-500 font-medium max-w-2xl mx-auto">Bot foydalanuvchi bilan qadamma-qadam muloqot qilishini o'rganamiz.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 2: Definition -->
+            <div class="slide bg-slate-900 text-white">
+                <h2 class="text-4xl font-black text-pdp-cyan mb-10">State (Holat) o'zi nima?</h2>
+                <div class="flex flex-col md:flex-row gap-12 items-center max-w-5xl">
+                    <div class="text-left space-y-6 flex-1">
+                        <p class="text-2xl text-gray-300 leading-relaxed border-l-4 border-pdp-cyan pl-6">
+                            Qisqa qilib aytganda: Botning foydalanuvchilar bilan <b>o'zaro aloqalarini boshqarish</b> uchun ishlatiladi.
+                        </p>
+                        <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700">
+                            <h3 class="text-xl font-bold text-white mb-3"><i class="fas fa-robot text-blue-400 mr-2"></i> Ketma-ket muloqot</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed">Biz EVOS yoki shunga o'xshash botlarda ma'lumotni birdaniga emas, qadamma-qadam (ism, yosh, manzil) kiritamiz. Bot bularni eslab qolishi uchun <b>State</b> kerak bo'ladi.</p>
+                        </div>
+                    </div>
+
+                    <div class="tg-frame shrink-0 h-[400px]">
+                        <div class="tg-header bg-green-600">
+                            <div class="w-6 h-6 rounded-full bg-white flex items-center justify-center text-[10px] text-green-600">EVOS</div>
+                            <span>Бот-сайт «EVOS»</span>
+                        </div>
+                        <div class="tg-body text-[11px]">
+                            <div class="msg">👤 Ism sharifingizni kiriting?</div>
+                            <div class="msg msg-out">Shohruh</div>
+                            <div class="msg">🚻 Jinsni tanlang</div>
+                            <div class="msg msg-out">Erkak</div>
+                            <div class="msg">📅 Tug'ilgan yilingizni kiriting:</div>
+                            <div class="msg msg-out">18.03.1995</div>
+                            <div class="msg">🏠 Yashash manzili (Tuman, ko'cha, uy):</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3: StateGroup -->
+            <div class="slide bg-slate-50">
+                <h2 class="text-3xl font-bold text-pdp-dark mb-8">1-Qadam: Holatlarni yaratish</h2>
+                <p class="text-gray-600 mb-6 max-w-2xl mx-auto">Dastlab loyihamizda <b>states</b> papkasini va uning ichida <code>user.py</code> faylini ochamiz. Bu yerda qanday ma'lumotlar so'rashimizni ro'yxat qilib yozamiz.</p>
+
+                <div class="code-container w-full max-w-2xl mx-auto">
+                    <div class="code-header">
+                        <div class="code-header-left">
+                            <div class="dot bg-red-500"></div><div class="dot bg-yellow-500"></div><div class="dot bg-green-500"></div>
+                            <span class="text-[11px] text-gray-400 font-mono ml-2">states/user.py</span>
+                        </div>
+                        <div class="copy-btn"><i class="fas fa-copy"></i></div>
+                    </div>
+                    <pre class="custom-scroll"><span class="c-kw">from</span> aiogram.fsm.state <span class="c-kw">import</span> State, StatesGroup
+
+<span class="c-kw">class</span> <span class="c-fn">UserState</span>(StatesGroup):
+<span class="highlight-box">    <span class="c-vr">name</span> <span class="c-op">=</span> <span class="c-fn">State</span>()    <span class="c-cm"># Ismni so'rash holati</span></span>
+<span class="highlight-box mt-1">    <span class="c-vr">age</span> <span class="c-op">=</span> <span class="c-fn">State</span>()     <span class="c-cm"># Yoshni so'rash holati</span></span>
+<span class="highlight-box mt-1">    <span class="c-vr">address</span> <span class="c-op">=</span> <span class="c-fn">State</span>() <span class="c-cm"># Manzilni so'rash holati</span></span></pre>
+                </div>
+            </div>
+
+            <!-- Slide 4: Memory Storage -->
+            <div class="slide bg-slate-900">
+                <h2 class="text-3xl font-bold text-pdp-cyan mb-8">2-Qadam: Xotirani ulash (main.py)</h2>
+                <div class="flex flex-col md:flex-row items-start gap-8 max-w-5xl w-full mx-auto">
+                    <div class="code-container w-full md:w-2/3 shrink-0 min-w-0">
+                        <div class="code-header">
+                            <div class="code-header-left">
+                                <div class="dot bg-red-500"></div><span class="text-[11px] text-gray-400 font-mono ml-2">main.py</span>
+                            </div>
+                            <div class="copy-btn"><i class="fas fa-copy"></i></div>
+                        </div>
+                        <pre class="custom-scroll"><span class="c-kw">from</span> aiogram <span class="c-kw">import</span> Dispatcher
+<span class="c-kw">from</span> aiogram.fsm.storage.memory <span class="c-kw">import</span> MemoryStorage
+
+<span class="c-cm"># Vaqtincha xotira (RAM) ni yaratamiz</span>
+<span class="c-vr">storage</span> <span class="c-op">=</span> <span class="c-fn">MemoryStorage</span>()
+
+<span class="c-cm"># Uni Dispatcherga ulaymiz</span>
+<span class="c-vr">dp</span> <span class="c-op">=</span> <span class="c-fn">Dispatcher</span>(<span class="c-vr">storage</span><span class="c-op">=</span><span class="c-vr">storage</span>)</pre>
+                    </div>
+                    <div class="w-full md:w-1/3 text-left">
+                        <div class="bg-blue-900/30 p-5 rounded-2xl border border-blue-500/30">
+                            <i class="fas fa-memory text-3xl text-blue-400 mb-3"></i>
+                            <h3 class="text-lg font-bold text-white mb-2">Nega kerak?</h3>
+                            <p class="text-xs text-gray-300">Bot foydalanuvchilar kiritgan ism, yosh kabi ma'lumotlarni o'zining vaqtincha xotirasida (RAM) ushlab turishi uchun <b>MemoryStorage</b> funksiyasini ulashimiz shart.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 5: Natija -->
+            <div class="slide bg-slate-50">
+                <h2 class="text-3xl font-bold text-pdp-dark mb-8">Natija: Holatlar ishlashi</h2>
+                <div class="tg-frame h-[450px] mx-auto w-full max-w-sm shadow-xl">
+                    <div class="tg-body text-[12px] leading-relaxed">
+                        <div class="w-full text-center text-gray-500 text-[10px] mb-2">January 28</div>
+                        <div class="msg msg-out">/start</div>
+                        <div class="msg">Foydalanuvchidan ma'lumot olish!</div>
+                        <div class="msg msg-out">User</div>
+                        <div class="msg">Ismingizni kiriting</div>
+                        <div class="msg msg-out">Shohruh</div>
+                        <div class="msg">Yoshingizni kiriting</div>
+                        <div class="msg msg-out">19</div>
+                        <div class="msg">Yashash manzilingizni kiriting</div>
+                        <div class="msg msg-out">Toshkent</div>
+                        <div class="msg bg-[#182533] text-white">Shohruhning yoshi 19 da.<br>Yashash manzili: Toshkent</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 6: Mustaqil ish 1 -->
+            <div class="slide bg-slate-900 text-white">
+                <span class="px-4 py-1 bg-orange-500/20 text-orange-400 rounded-full text-xs font-bold border border-orange-500/30 uppercase tracking-widest mb-4">Mustaqil ish</span>
+                <h2 class="text-3xl font-black text-pdp-cyan mb-6">Quyidagicha muloqot qiluvchi bot yarating</h2>
+                <div class="tg-frame h-[450px] mx-auto w-full max-w-sm shadow-xl border-slate-700">
+                    <div class="tg-body text-[11px] leading-relaxed bg-[#0e1621]">
+                        <div class="w-full text-center text-gray-500 text-[10px] mb-2">January 28</div>
+                        <div class="msg">Bot ishga tushdi</div>
+                        <div class="msg msg-out">/start</div>
+                        <div class="msg">Foydalanuvchidan ma'lumot olish!</div>
+                        <div class="msg msg-out">User</div>
+                        <div class="msg">Ismingizni kiriting</div>
+                        <div class="msg msg-out">Anvar</div>
+                        <div class="msg">Telefon raqamingizni kiriting</div>
+                        <div class="msg msg-out">+998953734747</div>
+                        <div class="msg">Email pochtangizni kiriting</div>
+                        <div class="msg msg-out">pdp@gmail.com</div>
+                        <div class="msg bg-[#182533] text-white">Anvarning telefon raqami +998953734747<br>Elektron pochtasi: pdp@gmail.com</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 7: Kodni tartiblash -->
+            <div class="slide bg-slate-50">
+                <h2 class="text-3xl font-bold text-pdp-dark mb-4">Kodni tartiblash</h2>
+                <p class="text-gray-600 mb-8 max-w-xl mx-auto font-medium">State ga tegishli bo'lgan kodlarni alohida <b>user.py</b> fayliga ko'chirib olamiz.</p>
+
+                <div class="bg-[#2b2d30] p-6 rounded-xl shadow-2xl border border-gray-700 font-mono text-left text-sm max-w-md mx-auto w-full">
+                    <div class="flex items-center gap-2 mb-3 text-gray-300 text-lg">
+                        <i class="fas fa-folder-open text-blue-400"></i> <span class="font-bold">7-lesson</span>
+                    </div>
+                    <div class="ml-6 space-y-3">
+                        <div class="flex items-center gap-2 text-gray-300">
+                            <i class="fas fa-folder text-blue-400"></i> <span>handler</span>
+                        </div>
+                        <div class="ml-8 space-y-2 border-l border-gray-600 pl-4">
+                            <div class="flex items-center gap-2 text-gray-400">
+                                <i class="fab fa-python text-yellow-400"></i> <span>__init__.py</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-gray-400">
+                                <i class="fab fa-python text-yellow-400"></i> <span>help.py</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-gray-400">
+                                <i class="fab fa-python text-yellow-400"></i> <span>start.py</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-[#264f78] text-white px-3 py-1.5 rounded shadow-lg transform scale-105 border border-[#3c73a8]">
+                                <i class="fab fa-python text-yellow-400"></i> <span class="font-bold">user.py</span>
+                                <span class="ml-2 text-[10px] bg-green-500 text-white font-bold px-1.5 py-0.5 rounded shadow">Alohida fayl</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 text-gray-300 mt-4">
+                            <i class="fas fa-folder text-blue-400"></i> <span>keyboard</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-gray-300">
+                            <i class="fas fa-folder text-blue-400"></i> <span>states</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 8: Rasm bilan ishlash visual -->
+            <div class="slide bg-slate-900 text-white">
+                <h2 class="text-4xl font-black text-pdp-cyan mb-6">Rasm bilan ishlash</h2>
+                <p class="text-gray-400 mb-8 max-w-2xl mx-auto text-lg">State orqali nafaqat matn, balki <b>rasm (photo)</b> ham qabul qilishimiz mumkin. Natijani rasm va uning ostidagi matn (caption) orqali yuboramiz.</p>
+
+                <div class="tg-frame h-[400px] mx-auto w-full max-w-sm shadow-xl border-slate-700 bg-[#0e1621]">
+                    <div class="tg-body text-[12px] leading-relaxed p-2">
+                        <div class="w-full text-center text-gray-500 text-[10px] mb-2 mt-2">January 28</div>
+
+                        <div class="relative w-[90%] rounded-xl overflow-hidden mb-2 mt-4 ml-2 shadow-lg border border-slate-700">
+                            <!-- O'g'il bolaning (yosh bola) markazlashtirilgan rasmi -->
+                            <img src="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=400&h=250&q=80" alt="Yosh o'g'il bola" class="w-full h-48 object-cover object-center">
+                            <div class="bg-[#182533] text-white p-3 text-[12px] leading-snug">
+                                Sumayyaning yoshi 5 da.<br>
+                                Yashash manzili: Chilonzor
+                                <div class="text-right text-[9px] text-blue-400 mt-1">6:55 PM <i class="fas fa-check-double ml-1"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 9: Back Button -->
+            <div class="slide bg-slate-50 text-pdp-dark">
+                <h2 class="text-3xl font-bold text-red-500 mb-6"><i class="fas fa-times-circle mr-2"></i> Jarayonni to'xtatish (Back tugmasi)</h2>
+                <div class="flex flex-col md:flex-row gap-8 items-start max-w-5xl w-full">
+                    <div class="flex-1 space-y-6 text-left w-full min-w-0">
+                        <p class="text-gray-600 leading-relaxed text-sm">Foydalanuvchi ma'lumot kirityotgan paytda to'satdan fikridan qaytib <b>"Ortga"</b> (Back) tugmasini bosishi mumkin. Ammo u hozir State ichida qulflanib qolgan.</p>
+                        <p class="text-pdp-cyan font-bold bg-pdp-cyan/10 p-3 rounded-lg border border-pdp-cyan/30 text-sm">Buning yechimi <code>StateFilter('*')</code> ya'ni foydalanuvchi qaysi holatda bo'lishidan qat'iy nazar ishlaydigan filtr!</p>
+
+                        <div class="code-container w-full">
+                            <div class="code-header">
+                                <div class="code-header-left">
+                                    <div class="dot bg-red-500"></div><span class="text-[11px] text-gray-400 font-mono ml-2">Back handler</span>
+                                </div>
+                                <div class="copy-btn"><i class="fas fa-copy"></i></div>
+                            </div>
+                            <pre class="custom-scroll"><span class="c-kw">from</span> aiogram.filters <span class="c-kw">import</span> StateFilter
+
+<span class="c-op">@</span><span class="c-vr">router</span>.<span class="c-fn">message</span>(StateFilter(<span class="c-st">'*'</span>), F.text <span class="c-op">==</span> <span class="c-st">"Back"</span>)
+<span class="c-kw">async def</span> <span class="c-fn">back_handler</span>(<span class="c-vr">message</span>: types.Message, <span class="c-vr">state</span>: FSMContext):
+    <span class="c-kw">await</span> <span class="c-vr">message</span>.<span class="c-fn">answer</span>(<span class="c-st">"Asosiy menyuga qaytdingiz!"</span>)
+    <span class="c-kw">await</span> <span class="c-vr">state</span>.<span class="c-fn">clear</span>() <span class="c-cm"># Holatni tozalab yuboramiz</span></pre>
+                        </div>
+                    </div>
+
+                    <div class="tg-frame shrink-0 h-[320px] mx-auto mt-4 md:mt-0">
+                        <div class="tg-body text-[11px]">
+                            <div class="msg">Foydalanuvchidan ma'lumot olish!</div>
+                            <div class="msg">Ismingizni kiriting</div>
+                            <div class="msg msg-out">Shohruh</div>
+                            <div class="msg">Yoshingizni kiriting</div>
+                            <div class="msg msg-out bg-red-900">Back</div>
+                            <div class="msg">Asosiy menyuga qaytdingiz!</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 10: Homework -->
+            <div class="slide bg-slate-900 text-white">
+                <span class="px-4 py-1 bg-orange-500/20 text-orange-400 rounded-full text-xs font-bold border border-orange-500/30 uppercase tracking-widest mb-4"><i class="fas fa-home mr-1"></i> Homework</span>
+                <!-- Bosiladigan Havola sifatida yozildi -->
+                <h2 class="text-4xl font-black text-pdp-cyan mb-8"><a href="https://t.me/UstozShogirdBot" target="_blank" class="hover:underline hover:text-blue-400 transition-colors">@UstozShogirdBot</a> yaratish</h2>
+
+                <div class="flex flex-col md:flex-row gap-8 items-center max-w-5xl w-full justify-center">
+
+                    <div class="text-left space-y-4 max-w-md">
+                        <div class="bg-slate-800 p-5 rounded-2xl shadow-sm border-l-4 border-orange-400 mb-4">
+                            <p class="text-gray-300 text-sm leading-relaxed">Foydalanuvchidan e'lon joylash uchun bosqichma-bosqich ma'lumot yig'uvchi "Ustoz-Shogird" botini yarating.</p>
+                        </div>
+
+                        <div class="p-4 bg-slate-800 rounded-xl border border-slate-700 shadow-sm">
+                            <h3 class="font-bold text-gray-200 text-sm mb-2"><i class="fas fa-list-ol text-orange-500 mr-2"></i> So'raladigan ma'lumotlar (State):</h3>
+                            <ul class="text-gray-400 text-xs space-y-2 ml-6 list-disc marker:text-orange-400">
+                                <li><b>Ism:</b> Ism familiyangizni kiriting?</li>
+                                <li><b>Yosh:</b> Yoshingizni kiriting (Masalan 19)</li>
+                                <li><b>Texnologiya:</b> Qaysi texnologiyalarni bilasiz? (Java, C#)</li>
+                                <li><b>Aloqa:</b> Bog'lanish uchun raqamingiz (+998...)</li>
+                            </ul>
+                        </div>
+                        <div class="p-3 bg-blue-900/30 text-blue-300 text-xs rounded-lg border border-blue-500/30">
+                            <b>Eslatma:</b> Barcha ma'lumot olingach, uni bitta chiroyli xabar qilib bot qaytarib yuborishi va <code>state.clear()</code> qilishi kerak.
+                        </div>
+                    </div>
+
+                    <!-- Telegram Mockup Ustoz Shogird -->
+                    <div class="tg-frame shrink-0 h-[380px]">
+                        <div class="tg-header bg-[#2A4B6C]">
+                            <div class="w-6 h-6 rounded-full bg-green-500 flex items-center justify-center text-[10px] text-white font-bold">UB</div>
+                            <span>Ustoz-Shogird Boti</span>
+                        </div>
+                        <div class="tg-body text-[10px] leading-relaxed">
+                            <div class="msg">Ism, familiyangizni kiriting?</div>
+                            <div class="msg msg-out">Shox</div>
+                            <div class="msg"><b>Yosh:</b><br>Yoshingizni kiriting? Masalan, 19</div>
+                            <div class="msg msg-out">12</div>
+                            <div class="msg"><b>📚 Texnologiya:</b><br>Talab qilinadigan texnologiyalarni kiriting? Vergul bilan ajrating.</div>
+                            <div class="msg msg-out">Java, C++</div>
+                            <div class="msg"><b>📞 Aloqa:</b><br>Bog'lanish uchun raqamingizni kiriting?</div>
+
+                            <div class="mt-auto grid grid-cols-2 gap-1 pb-1 text-[9px]">
+                                <div class="bg-gray-300 text-black font-bold p-2 rounded text-center">Sherik kerak</div>
+                                <div class="bg-gray-300 text-black font-bold p-2 rounded text-center">Ish joyi kerak</div>
+                                <div class="col-span-2 bg-gray-300 text-black font-bold p-2 rounded text-center">Ustoz kerak</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Slide 11: Final -->
+            <div class="slide bg-slate-50">
+                <div class="w-32 h-32 bg-pdp-cyan rounded-full flex items-center justify-center mb-8 shadow-2xl">
+                    <i class="fas fa-check-double text-5xl text-white"></i>
+                </div>
+                <h1 class="text-5xl md:text-6xl font-black text-pdp-dark mb-4 uppercase">Mavzu tugadi</h1>
+                <p class="text-2xl text-gray-500 max-w-lg mb-8 font-medium">State'lar yordamida har qanday murakkab muloqotni qura olasiz!</p>
+                <button id="btn-restart" class="bg-pdp-dark text-white px-10 py-4 rounded-full font-bold uppercase tracking-widest hover:bg-slate-800 transition-all flex items-center gap-3">
+                    <i class="fas fa-redo"></i> Boshiga qaytish
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        (() => {
+            let currentSlide = 0;
+            const wrapper = document.getElementById('slidesWrapper');
+            const counter = document.getElementById('slide-counter');
+            const total = document.querySelectorAll('.slide').length;
+
+            function update() {
+                wrapper.style.transform = `translateX(-${currentSlide * 100}%)`;
+                counter.innerText = `${currentSlide + 1} / ${total}`;
+            }
+
+            function nextSlide() { if(currentSlide < total - 1) { currentSlide++; update(); } }
+            function prevSlide() { if(currentSlide > 0) { currentSlide--; update(); } }
+
+            document.getElementById('btn-next').addEventListener('click', nextSlide);
+            document.getElementById('btn-prev').addEventListener('click', prevSlide);
+            document.getElementById('btn-restart').addEventListener('click', () => { currentSlide = 0; update(); });
+
+            async function copyCode(event) {
+                const btn = event.currentTarget;
+                const container = btn.closest('.code-container');
+                const pre = container.querySelector('pre');
+                const text = pre.innerText;
+
+                try {
+                    await navigator.clipboard.writeText(text);
+                    const icon = btn.querySelector('i');
+                    icon.className = 'fas fa-check text-green-400';
+                    setTimeout(() => { icon.className = 'fas fa-copy'; }, 2000);
+                } catch (err) {
+                    console.error('Nusxalashda xatolik:', err);
+                }
+            }
+
+            document.querySelectorAll('.copy-btn').forEach(btn => {
+                btn.addEventListener('click', copyCode);
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if(e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+                if(e.key === 'ArrowLeft') prevSlide();
+            });
+
+            let touchStartX = 0;
+            const touchArea = document.getElementById('touchArea');
+
+            touchArea.addEventListener('touchstart', e => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, {passive: true});
+
+            touchArea.addEventListener('touchend', e => {
+                let touchEndX = e.changedTouches[0].screenX;
+                if (touchStartX - touchEndX > 50) nextSlide();
+                if (touchEndX - touchStartX > 50) prevSlide();
+            }, {passive: true});
+
+            update();
+        })();
+    </script>
+</body>
+</html>
